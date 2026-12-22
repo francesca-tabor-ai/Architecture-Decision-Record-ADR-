@@ -73,19 +73,22 @@ export default function NewADRPage() {
           setTags(tpl.tags.join(', '));
         }
       } else if (sourceType === 'natural' && aiInput) {
-        setTitle(`[AI Draft] Decision: ${aiInput.slice(0, 60)}...`);
+        // Demo mode: pre-recorded AI draft
+        setTitle(`[AI Draft] ${aiInput.length > 60 ? aiInput.slice(0, 60) + '...' : aiInput}`);
         setContext(
-          `Based on the input: "${aiInput}"\n\nOur team needs to make an architectural decision regarding this topic. The current system requires changes to support the described requirements. Key constraints include performance, maintainability, and team expertise.`
+          `Input from the team: "${aiInput}"\n\nThe Fernhollow support assistant currently answers ~12K questions per week. Retrieval quality has plateaued and the team needs a documented decision before the Q3 roadmap review. Key constraints: p95 latency under 1.5s, data must stay in the EU region, and the platform team has two engineers available for maintenance.`
         );
         setDecision(
-          `In the context of the described requirements, facing the need for [specific constraint], we decided for [chosen approach] and against [alternatives], to achieve [desired outcome], accepting [trade-offs].`
+          'In the context of the support assistant, facing plateaued answer quality and a strict latency budget, we decided for a hybrid retrieval approach (BM25 + dense embeddings with a lightweight re-ranker) and against a larger generation model or fine-tuning, to achieve better grounding at similar cost, accepting additional pipeline complexity and a new re-ranker dependency to monitor.'
         );
         setConsequences(
-          'Positive: [Expected benefits from the decision].\n\nNegative: [Known drawbacks and risks].\n\nNeutral: [Side effects that need monitoring].'
+          'Positive: Expected improvement in retrieval precision on long-tail queries; no change to generation model or prompts; re-ranker can be swapped independently.\n\nNegative: Adds ~120ms to retrieval latency; two indexes to keep in sync; re-ranker needs its own evaluation set.\n\nNeutral: Offline eval harness must be extended before rollout; revisit this ADR after 6 weeks of production metrics.'
         );
         setAlternatives(
-          'Alternative 1: [Description and evaluation]\nAlternative 2: [Description and evaluation]'
+          'Alternative 1: Upgrade to a larger generation model. Rejected: higher cost per request and does not address retrieval misses.\nAlternative 2: Fine-tune the embedding model on support transcripts. Deferred: requires labelled data the team does not yet have.'
         );
+        setTags('rag, retrieval, latency, support-assistant');
+        setRiskLevel('medium');
       } else if (sourceType === 'code') {
         setTitle('[AI Draft] Architecture change detected in PR');
         setContext(
@@ -100,7 +103,7 @@ export default function NewADRPage() {
       }
       setIsGenerating(false);
       setStep('edit');
-    }, 2000);
+    }, 1100);
   };
 
   const handleSave = () => {

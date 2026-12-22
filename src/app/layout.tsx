@@ -34,6 +34,9 @@ export default function RootLayout({
             {children}
           </main>
         </div>
+        <div className="fixed bottom-3 right-3 z-50 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-800 shadow-sm pointer-events-none">
+          Demo mode — sample data, AI responses are pre-recorded
+        </div>
       </body>
     </html>
   );
